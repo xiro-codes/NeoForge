@@ -577,6 +577,20 @@ public class SettingsPanel extends VBox {
                 }, mulliganNote)));
         getChildren().add(mulliganNote);
 
+        final Label arenaHandNote = nextGameNote();
+        final Label arenaHandHint = new Label(NeoText.get("settings.arenaHand.hint"));
+        arenaHandHint.getStyleClass().add("home-subtitle");
+        arenaHandHint.setWrapText(true);
+        arenaHandHint.setMaxWidth(UiScale.px(560));
+        arenaHandHint.setMinHeight(Region.USE_PREF_SIZE);
+        getChildren().add(toggleRow(NeoText.get("settings.arenaHand"),
+                NeoSettings.arenaHand(),
+                nextGame(v -> {
+                    NeoSettings.set(NeoSettings.ARENA_HAND, Boolean.toString(v));
+                    NeoSettings.save();
+                }, arenaHandNote)));
+        getChildren().addAll(arenaHandHint, arenaHandNote);
+
         // --- jugar por apuesta (la auditoría del motor, apartado B4) ---
         //
         // Apagado de fabrica A PROPOSITO: es el unico ajuste de esta pantalla

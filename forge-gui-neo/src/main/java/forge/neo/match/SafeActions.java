@@ -440,6 +440,7 @@ public final class SafeActions {
         /** Mulligan amistoso: la pregunta no avisa de que haya que devolver nada. Ver {@link FriendlyMulligan}. */
         @Override
         public boolean mulliganKeepHand(final Player firstPlayer, final int cardsToReturn) {
+            ArenaHand.smoothIfFirstPrompt(getPlayer(), cardsToReturn);
             final Boolean forced = FriendlyMulligan.noteKeepPrompt(getPlayer());
             if (forced != null) {
                 return forced;

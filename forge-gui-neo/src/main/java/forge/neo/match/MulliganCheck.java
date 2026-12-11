@@ -49,7 +49,14 @@ public final class MulliganCheck {
             seen = play(FriendlyMulligan.RULE, mine, rival);
             check(human(seen).equals(List.of("H:7", "H:7", "H:7", "H:7")),
                     "amistoso: tres mulligans y siempre siete " + human(seen));
+
+            ArenaHand.setTestOverride(true);
+            seen = play("London", mine, rival);
+            final String arena = ArenaHand.lastSummaryForTest();
+            check(arena != null && arena.contains("picked=") && human(seen).equals(List.of("H:7", "H:6", "H:5", "H:4")),
+                    "arena hand: evalua dos manos antes de los mulligans (" + arena + ")");
         } finally {
+            ArenaHand.setTestOverride(null);
             FriendlyMulligan.resetForTest(-1);
             StaticData.instance().setMulliganRule(FriendlyMulligan.apply("London"));
         }

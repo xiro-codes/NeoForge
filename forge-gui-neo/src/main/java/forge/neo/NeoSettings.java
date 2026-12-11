@@ -503,6 +503,13 @@ public final class NeoSettings {
     /** Nombre por defecto, igual al de {@code MulliganDefs.getDefaultRule()}. */
     public static final String MULLIGAN_RULE_DEFAULT = "London";
 
+    /** Sistema de mano inicial estilo Arena (robar 2 manos y quedarse la mejor antes de los mulligans). */
+    public static final String ARENA_HAND = "arenaHand";
+
+    public static boolean arenaHand() {
+        return getBool(ARENA_HAND, true);
+    }
+
     /**
      * Dificultad de la IA (la auditoría del motor, apartado B4): dejarle "hacer trampa" al barajar
      * ({@code GameRules.setAllowCheatShuffle}, lo mismo que
