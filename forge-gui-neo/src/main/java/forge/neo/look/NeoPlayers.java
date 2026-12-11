@@ -82,6 +82,14 @@ public final class NeoPlayers {
                 profile.isEmpty() ? "(Forge's)" : profile,
                 face.isEmpty() ? "" : " | face " + face,
                 RivalSetup.sleeve(index).isEmpty() ? "" : " | sleeve " + RivalSetup.sleeve(index));
+        if (RivalSetup.ANVIL.equals(profile)) {
+            final LobbyPlayer anvil = forge.neo.match.NeoAnvil.createPlayer(
+                    index, name, sprite >= 0 ? sprite : index, sleeve);
+            if (anvil != null) {
+                return anvil;
+            }
+            return GamePlayerUtil.createAiPlayer(name, sprite >= 0 ? sprite : index, sleeve, null, "Default");
+        }
         return GamePlayerUtil.createAiPlayer(name, sprite >= 0 ? sprite : index, sleeve, null, profile);
     }
 

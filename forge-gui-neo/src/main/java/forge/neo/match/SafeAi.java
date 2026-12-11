@@ -158,7 +158,9 @@ public final class SafeAi {
         }
         int n = 0;
         for (final Player p : game.getPlayers()) {
-            if (!(p.getController() instanceof PlayerControllerAi) || p.getController() instanceof Guarded) {
+            if (!(p.getController() instanceof PlayerControllerAi)
+                    || p.getController() instanceof Guarded
+                    || p.getController() instanceof forge.ai.anvil.PlayerControllerAnvil) {
                 continue;
             }
             final Guarded safe = new Guarded(game, p, p.getLobbyPlayer());
