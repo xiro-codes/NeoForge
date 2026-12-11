@@ -2,7 +2,7 @@
   description = "Local GitHub Actions (linux.yml) environment for building and testing NeoForge";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   };
 
   outputs = { self, nixpkgs }:
