@@ -63,8 +63,20 @@ fi
 # Sin checkstyle (el estilo ya lo mira el build.cmd de casa) ni el jar gordo
 # de forge-gui-mobile-dev, que no se adjunta: medio Maven menos (ver
 # mac/empaquetar.sh).
-EXTRA+=(-Dcheckstyle.skip=true -Dassembly.skipAssembly=true)
-(cd "$FORGE" && mvn -B -ntp install -DskipTests -DskipLaunch4j=true "${EXTRA[@]}" -pl forge-gui-neo -am)
+EXTRA+=(-Dcheckstyle.skip=true -Dassembly.skipAssembly=true -Dmaven.artifact.threads=2)
+mvn_ok=0
+for attempt in 1 2 3; do
+    if (cd "$FORGE" && mvn -B -ntp install -DskipTests -DskipLaunch4j=true "${EXTRA[@]}" -pl forge-gui-neo -am); then
+        mvn_ok=1
+        break
+    fi
+    if [ "$attempt" -lt 3 ]; then
+        wait_s=$((attempt * 30))
+        echo "Maven intento $attempt fallo (p. ej. 429 de Maven Central); reintentando en ${wait_s}s..."
+        sleep "$wait_s"
+    fi
+done
+[ "$mvn_ok" -eq 1 ] || exit 1
 
 echo "== 4. El programa y sus librerias, en una carpeta plana"
 STAGE="$WORK/stage"
