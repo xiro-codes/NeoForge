@@ -475,6 +475,8 @@ public final class NeoGame {
         // IGuiBase.hostMatch), asi que el gancho hay que ponerlo tambien aqui:
         // ese fue el fallo de la primera version, que blindaba las partidas del
         // lobby y de la aventura y dejaba fuera las normales. Ver SafeAi.
+        final List<NeoAnvil.Session> anvilSessions = NeoAnvil.claimSessions(players);
+        final long anvilSeed = System.nanoTime();
         final Runnable rig = devExileCommander ? () -> exileCommander(match.getGame())
                 : devCommanderCasts > 0 ? () -> commanderCasts(match.getGame())
                 : devPlayFromGraveyard != null ? () -> putInGraveyard(match.getGame())
@@ -483,7 +485,19 @@ public final class NeoGame {
                 : devOppRelics > 0 ? () -> riggedOppRelics(match.getGame())
                 : devMyRelics != null ? () -> riggedMyRelics(match.getGame())
                 : devRig != null ? () -> riggedCards(match.getGame()) : null;
-        match.setStartGameHook(SafeAi.hook(match, rig));
+        final Runnable startHook = anvilSessions.isEmpty() ? rig : () -> {
+            for (final NeoAnvil.Session s : anvilSessions) {
+                try {
+                    s.onGameStart(match.getGame(), format, anvilSeed);
+                } catch (final RuntimeException e) {
+                    System.err.println("  [anvil] gameStart error: " + e.getMessage());
+                }
+            }
+            if (rig != null) {
+                rig.run();
+            }
+        };
+        match.setStartGameHook(SafeAi.hook(match, startHook));
 
         // Normalmente una sola partida (gamesPerMatch=1): para validar nos
         // sobra y tarda un tercio, y en Commander no hay banquillo con el que
@@ -558,6 +572,11 @@ public final class NeoGame {
 
         final int turns = gui.getGameView() == null ? 0 : gui.getGameView().getTurn();
         final String winner = gui.getGameView() == null ? null : gui.getGameView().getWinningPlayerName();
+
+        for (final NeoAnvil.Session s : anvilSessions) {
+            s.onGameEnd(winner, turns);
+            s.close();
+        }
 
         if (!completed) {
             System.out.printf(Locale.ROOT,

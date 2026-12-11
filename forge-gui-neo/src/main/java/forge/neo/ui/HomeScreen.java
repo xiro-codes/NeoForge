@@ -41,7 +41,7 @@ public class HomeScreen extends javafx.scene.layout.StackPane {
      * {@link forge.neo.look.RivalSetup}.
      */
     private static final String[] AI_PROFILES = {"Cautious", "Default", "Reckless", "Experimental",
-            forge.neo.look.RivalSetup.RANDOM};
+            forge.neo.look.RivalSetup.ANVIL, forge.neo.look.RivalSetup.RANDOM};
 
     /**
      * Las filas del selector de IA: la de siempre ({@link #AI_PROFILES}) y,

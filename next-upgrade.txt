@@ -1,0 +1,3 @@
+mtg arena, hand system
+
+draw 2 hands then show the play the one with better lands counts do the same for ai but ai can cheat a bit the play side of it only cares about lands ai's secret hand should pick the better rated hand, has gas, has lands, has removal, ai does this as much as it needs limt 5 trys to get a good hand, and should change based on the ai style

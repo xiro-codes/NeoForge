@@ -20,7 +20,7 @@
              build.properties) y el .dmg de Mac (mac/empaquetar.sh). Se sube
              solo al cerrar una version para publicar; entre medias la fecha de
              compilacion distingue una build de otra. -->
-        <neo.version>1.0.66</neo.version>
+        <neo.version>1.0.67</neo.version>
         <!-- La fecha de compilacion, para sellarla en build.properties y poder
              ensenyar en el menu QUE motor se esta jugando. Se pasa por una
              propiedad propia a proposito: ${maven.build.timestamp} no se
@@ -97,9 +97,45 @@
             <artifactId>jlayer</artifactId>
             <version>1.0.1-gdx</version>
         </dependency>
+
+        <!-- Puente gRPC de Anvil (oponente neuronal sobre forge.ai.anvil) -->
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-netty-shaded</artifactId>
+            <version>1.66.0</version>
+        </dependency>
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-protobuf</artifactId>
+            <version>1.66.0</version>
+        </dependency>
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-stub</artifactId>
+            <version>1.66.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.tomcat</groupId>
+            <artifactId>annotations-api</artifactId>
+            <version>6.0.53</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.github.luben</groupId>
+            <artifactId>zstd-jni</artifactId>
+            <version>1.5.7-4</version>
+        </dependency>
     </dependencies>
 
     <build>
+        <extensions>
+            <!-- Resuelve ${os.detected.classifier} para protoc y grpc-java -->
+            <extension>
+                <groupId>kr.motd.maven</groupId>
+                <artifactId>os-maven-plugin</artifactId>
+                <version>1.7.1</version>
+            </extension>
+        </extensions>
         <!-- Solo build.properties se filtra. El resto NO puede filtrarse: los
              diez ficheros de idioma y los scripts de las reliquias llevan
              ${...} y llaves que Maven intentaria sustituir. -->
@@ -120,6 +156,26 @@
             </resource>
         </resources>
         <plugins>
+            <!-- Compila src/main/proto/anvil_bridge.proto (sincronizado con Tyrathalis/anvil) -->
+            <plugin>
+                <groupId>org.xolstice.maven.plugins</groupId>
+                <artifactId>protobuf-maven-plugin</artifactId>
+                <version>0.6.1</version>
+                <configuration>
+                    <protocArtifact>com.google.protobuf:protoc:3.25.3:exe:${os.detected.classifier}</protocArtifact>
+                    <pluginId>grpc-java</pluginId>
+                    <pluginArtifact>io.grpc:protoc-gen-grpc-java:1.66.0:exe:${os.detected.classifier}</pluginArtifact>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>compile</goal>
+                            <goal>compile-custom</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
             <!-- Copia todas las dependencias de runtime a target/lib para poder
                  arrancar con  -cp "target/classes;target/lib/*"  sin pelearse
                  con el limite de longitud de linea de cmd.exe. -->

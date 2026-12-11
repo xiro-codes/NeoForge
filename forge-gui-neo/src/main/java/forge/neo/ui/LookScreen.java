@@ -466,6 +466,7 @@ public class LookScreen extends BorderPane {
         final List<String> values = new ArrayList<>();
         values.add("");
         values.addAll(java.util.Arrays.asList(forge.neo.look.RivalSetup.PROFILES));
+        values.add(forge.neo.look.RivalSetup.ANVIL);
         values.add(forge.neo.look.RivalSetup.RANDOM);
         final String current = forge.neo.look.RivalSetup.mode(rival);
         final VBox lines = new VBox(4);

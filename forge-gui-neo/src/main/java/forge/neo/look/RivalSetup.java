@@ -54,6 +54,9 @@ public final class RivalSetup {
      */
     public static final String[] PROFILES = {"Cautious", "Default", "Reckless", "Experimental"};
 
+    /** Oponente neuronal Anvil por puente gRPC ({@code forge.neo.match.NeoAnvil}). */
+    public static final String ANVIL = "Anvil";
+
     /** Sortear uno del pozo en cada partida. */
     public static final String RANDOM = "Random";
 
@@ -240,6 +243,9 @@ public final class RivalSetup {
      * ajustes que lo nombraban vuelven solos a lo de siempre.
      */
     public static boolean isProfile(final String s) {
+        if (ANVIL.equals(s)) {
+            return true;
+        }
         for (final String p : PROFILES) {
             if (p.equals(s)) {
                 return true;
