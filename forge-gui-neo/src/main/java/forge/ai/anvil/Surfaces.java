@@ -1463,7 +1463,7 @@ public final class Surfaces {
         final forge.ai.AiController aic = ((forge.ai.PlayerControllerAi) pc).getAi();
         java.util.Map<forge.ai.AiCardMemory.MemoryType, java.util.Set> savedMem = null;
         try {
-            savedMem = forge.ai.AiCardMemory.snapshotAll(p);
+            savedMem = AnvilOptions.snapshotMemory(p);
         } catch (Exception ignored) {
         }
         try {
@@ -1505,7 +1505,7 @@ public final class Surfaces {
             return ok;
         } finally {
             try {
-                forge.ai.AiCardMemory.restoreAll(p, savedMem);
+                AnvilOptions.restoreMemory(p, savedMem);
             } catch (Exception ignored) {
             }
         }

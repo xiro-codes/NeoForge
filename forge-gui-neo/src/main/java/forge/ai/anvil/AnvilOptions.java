@@ -317,9 +317,6 @@ public final class AnvilOptions {
         // must appear as an option or the logged legality mask would forbid
         // the heuristic's own pick (found by the D2 smoke validator).
         int scanned = 0, rejected = 0, rescue = 0, restricted = 0;
-        // the mana-source memo (ComputerUtilMana, 2026-09-14): one grouping per scan
-        forge.ai.ComputerUtilMana.armSourceMemo(player);
-        try {
         for (SpellAbility sa : ComputerUtilAbility.getOriginalAndAltCostAbilities(
                 ComputerUtilAbility.getSpellAbilities(cards, player), player)) {
             if (sa.isLandAbility() || !sa.canPlay()) {
@@ -357,9 +354,6 @@ public final class AnvilOptions {
                 }
             }
         }
-        } finally {
-            forge.ai.ComputerUtilMana.disarmSourceMemo();
-        }
         if (PAYSHADOW || PAYRESCUE) {
             Census.rec(game, player, "paymask", "n", scanned, "rej", rejected, "rescue", rescue,
                     "admitted", PAYRESCUE);
@@ -381,5 +375,42 @@ public final class AnvilOptions {
             }
         }
         return options;
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    static java.util.Map<forge.ai.AiCardMemory.MemoryType, java.util.Set> snapshotMemory(final Player p) {
+        if (p == null || !p.getController().isAI()) {
+            return null;
+        }
+        final java.util.Map<forge.ai.AiCardMemory.MemoryType, java.util.Set> saved = new java.util.HashMap<>();
+        for (forge.ai.AiCardMemory.MemorySet t : forge.ai.AiCardMemory.MemorySet.values()) {
+            java.util.Set<?> s = forge.ai.AiCardMemory.getMemorySet(p, t);
+            if (s != null && !s.isEmpty()) {
+                saved.put(t, new java.util.HashSet<>(s));
+            }
+        }
+        for (forge.ai.AiCardMemory.MemorySetMana t : forge.ai.AiCardMemory.MemorySetMana.values()) {
+            java.util.Set<?> s = forge.ai.AiCardMemory.getMemorySet(p, t);
+            if (s != null && !s.isEmpty()) {
+                saved.put(t, new java.util.HashSet<>(s));
+            }
+        }
+        return saved;
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    static void restoreMemory(final Player p,
+            final java.util.Map<forge.ai.AiCardMemory.MemoryType, java.util.Set> saved) {
+        if (p == null || !p.getController().isAI() || saved == null) {
+            return;
+        }
+        final forge.ai.AiCardMemory mem = ((forge.ai.PlayerControllerAi) p.getController()).getAi().getCardMemory();
+        mem.clearAllRemembered();
+        for (java.util.Map.Entry<forge.ai.AiCardMemory.MemoryType, java.util.Set> e : saved.entrySet()) {
+            java.util.Set target = forge.ai.AiCardMemory.getMemorySet(p, e.getKey());
+            if (target != null && e.getValue() != null) {
+                target.addAll(e.getValue());
+            }
+        }
     }
 }

@@ -508,7 +508,7 @@ public class PlayerControllerAnvil extends CensusPlayerController {
                 if (w.kind == SearchDirective.W_LEAF) {
                     sr.leafPeek = Obs.peekPriority(getGame(), player, options, true);
                 }
-                getGame().setAnvilCapReason(w.kind == SearchDirective.W_LEAF ? "leaf" : "search_void");
+                Census.setCapReason(getGame(), w.kind == SearchDirective.W_LEAF ? "leaf" : "search_void");
                 getGame().setGameOver(forge.game.GameEndReason.Draw);
                 return null;
             }
@@ -632,7 +632,7 @@ public class PlayerControllerAnvil extends CensusPlayerController {
                 if (w.kind == SearchDirective.W_LEAF) {
                     sr.leafPeek = Obs.peekPriority(getGame(), player, options, true);
                 }
-                getGame().setAnvilCapReason(w.kind == SearchDirective.W_LEAF ? "leaf" : "search_void");
+                Census.setCapReason(getGame(), w.kind == SearchDirective.W_LEAF ? "leaf" : "search_void");
                 getGame().setGameOver(forge.game.GameEndReason.Draw);
                 return null;
             }
@@ -829,7 +829,7 @@ public class PlayerControllerAnvil extends CensusPlayerController {
     private void searchVoid(SearchDirective sr, String reason) {
         sr.outcome = "void";
         sr.voidReason = reason;
-        getGame().setAnvilCapReason("search_void");
+        Census.setCapReason(getGame(), "search_void");
         getGame().setGameOver(forge.game.GameEndReason.Draw);
     }
 
@@ -1326,14 +1326,14 @@ public class PlayerControllerAnvil extends CensusPlayerController {
         final forge.game.player.Player p = getPlayer();
         java.util.Map<forge.ai.AiCardMemory.MemoryType, java.util.Set> saved = null;
         try {
-            saved = forge.ai.AiCardMemory.snapshotAll(p);
+            saved = AnvilOptions.snapshotMemory(p);
         } catch (Exception ignored) {
         }
         try {
             return AnvilOptions.withScratchRng(body);
         } finally {
             try {
-                forge.ai.AiCardMemory.restoreAll(p, saved);
+                AnvilOptions.restoreMemory(p, saved);
             } catch (Exception ignored) {
             }
         }

@@ -69,7 +69,7 @@ public final class CombatRealizer {
         // CR 508.1d: attack-cost payment decisions are made at declaration;
         // pre-drop what can't be paid (mirrors the AI path) so the engine's
         // propaganda pass doesn't churn pay-then-cancel.
-        ai.removeUnpayableAttackers(p, combat);
+        removeUnpayableAttackers(game, p, combat);
 
         if (!CombatUtil.validateAttackers(combat)) {
             // tier 1: union-merge the best legal attack's missing entries
@@ -194,5 +194,21 @@ public final class CombatRealizer {
             r.fallback = true;
         }
         return r;
+    }
+
+    private static void removeUnpayableAttackers(final Game game, final Player attackingPlayer, final Combat combat) {
+        for (Card attacker : CardLists.filterControlledBy(combat.getAttackers(), attackingPlayer)) {
+            forge.game.cost.Cost attackCost = CombatUtil.getAttackCost(game, attacker, combat.getDefenderByAttacker(attacker));
+            if (attackCost == null) {
+                continue;
+            }
+            forge.game.spellability.SpellAbility fakeSA = new forge.game.spellability.SpellAbility.EmptySa(attacker, attacker.getController());
+            fakeSA.setCardState(attacker.getCurrentState());
+            fakeSA.setPayCosts(attackCost);
+            fakeSA.setSVar("X", "0");
+            if (!forge.ai.ComputerUtilCost.canPayCost(attackCost, fakeSA, attackingPlayer, true)) {
+                combat.removeFromCombat(attacker);
+            }
+        }
     }
 }

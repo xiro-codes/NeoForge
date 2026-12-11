@@ -275,12 +275,33 @@ public final class PaymentEnumerator {
             for (final forge.game.staticability.StaticAbility stAb : c.getStaticAbilities()) {
                 if ((stAb.checkMode(forge.game.staticability.StaticAbilityMode.ReduceCost)
                         || stAb.checkMode(forge.game.staticability.StaticAbilityMode.SetCost))
-                        && forge.game.cost.CostAdjustment.staticAppliesTo(sa, stAb)) {
+                        && staticAppliesTo(sa, stAb)) {
                     return true;
                 }
             }
         }
         return false;
+    }
+
+    private static boolean staticAppliesTo(final SpellAbility sa, final forge.game.staticability.StaticAbility st) {
+        if (!st.checkConditions()) {
+            return false;
+        }
+        if (!st.matchesValidParam("ValidCard", sa.getHostCard())
+                || !st.matchesValidParam("ValidSpell", sa)
+                || !st.matchesValidParam("Activator", sa.getActivatingPlayer())) {
+            return false;
+        }
+        if (st.hasParam("Type")) {
+            final String type = st.getParam("Type");
+            if ("Spell".equals(type) && !sa.isSpell()) {
+                return false;
+            }
+            if ("Ability".equals(type) && (!sa.isActivatedAbility() || sa.isReplacementAbility())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // ------------------------------------------------------------------

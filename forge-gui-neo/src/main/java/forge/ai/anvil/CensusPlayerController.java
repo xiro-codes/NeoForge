@@ -224,7 +224,6 @@ public class CensusPlayerController extends PlayerControllerAi {
      *  made) gets one TARGET window per targeting ability in its chain, the
      *  heuristic's picks as the natural line; a directed / bridged answer
      *  re-targets that ability before the play. */
-    @Override
     protected void preparedTrigger(SpellAbility sa) {
         try {
             for (SpellAbility cur = Surfaces.unwrap(sa); cur != null; cur = cur.getSubAbility()) {
@@ -251,7 +250,6 @@ public class CensusPlayerController extends PlayerControllerAi {
      * surface is offered here, under that callback's name: the AI's picks are the natural line and
      * a directed / bridged answer re-targets the copy.
      */
-    @Override
     protected void preparedCopy(SpellAbility copy) {
         try {
             for (SpellAbility cur = Surfaces.unwrap(copy); cur != null; cur = cur.getSubAbility()) {

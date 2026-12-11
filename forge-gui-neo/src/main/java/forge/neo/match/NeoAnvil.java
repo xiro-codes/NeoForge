@@ -16,7 +16,6 @@ import forge.ai.anvil.PlayerControllerAnvil;
 import forge.anvil.GrpcBridge;
 import forge.game.Game;
 import forge.game.player.RegisteredPlayer;
-import forge.neo.NeoFormat;
 import forge.neo.NeoSettings;
 import forge.neo.NeoVersion;
 
